@@ -40,12 +40,27 @@ export async function uploadAndExplain(
   form.append("model_name", modelName);
   explanationTypes.forEach((t) => form.append("explanation_types", t));
 
-  const res = await fetch(`${API_BASE}/api/explain`, {
-    method: "POST",
-    body: form
-  });
+  const url = `${API_BASE}/api/explain`;
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      body: form
+    });
+  } catch (e) {
+    const msg =
+      e instanceof TypeError && e.message?.includes("fetch")
+        ? "Cannot reach the analysis backend. If this app is hosted on Vercel, set VITE_API_BASE_URL to your backend URL (e.g. Railway or Render)."
+        : (e instanceof Error ? e.message : "Network error");
+    throw new Error(msg);
+  }
 
   if (!res.ok) {
+    if (res.status === 404 || res.status === 502 || res.status === 503) {
+      throw new Error(
+        "Analysis backend is not available. Deploy the backend (e.g. Railway, Render) and set VITE_API_BASE_URL in your environment."
+      );
+    }
     throw new Error(`API error: ${res.status}`);
   }
   return (await res.json()) as ExplainResult;

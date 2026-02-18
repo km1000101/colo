@@ -457,6 +457,35 @@ The `docker-compose.yml` orchestrates:
 
 ---
 
+## Deploying to Vercel (Frontend)
+
+The **frontend** can be hosted on [Vercel](https://vercel.com) for a fast, global static deployment. The backend (FastAPI + ML models) is not deployed on Vercel; deploy it separately (e.g. [Railway](https://railway.app), [Render](https://render.com)) and point the frontend to it with an environment variable.
+
+### Steps
+
+1. **Import the project** in [Vercel](https://vercel.com): connect your GitHub repo (e.g. `km1000101/colo`).
+
+2. **Set the Root Directory** to `frontend` in the project settings (Project Settings → General → Root Directory).
+
+3. **Build settings** (usually auto-detected):
+   - Framework Preset: **Vite**
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+   - Install Command: `npm install`
+
+4. **Environment variable** (optional, for analysis to work):
+   - Name: `VITE_API_BASE_URL`
+   - Value: your backend URL, e.g. `https://your-backend.up.railway.app` (no trailing slash).
+   - If you leave this unset, the site will load but "Run analysis" will show a message that the backend is not available.
+
+5. Deploy. The site will be available at `https://your-project.vercel.app`.
+
+### Backend deployment
+
+To enable image analysis on the Vercel-hosted site, deploy the backend (e.g. with Docker on Railway or Render) and set `VITE_API_BASE_URL` in Vercel to that URL. The frontend uses this at **build time**, so redeploy the frontend after changing the variable.
+
+---
+
 ## Usage Guide
 
 ### Web Application
